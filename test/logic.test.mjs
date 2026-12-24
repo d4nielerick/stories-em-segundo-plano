@@ -74,6 +74,31 @@ test("não retoma mídia pausada pelo usuário", () => {
   );
 });
 
+test("aceita só um endereço de story da mesma origem", () => {
+  const current = "https://www.instagram.com/stories/ana/1/";
+  assert.equal(
+    logic.safeStoryHref("https://www.instagram.com/stories/ana/2/", current),
+    "https://www.instagram.com/stories/ana/2/"
+  );
+  assert.equal(logic.safeStoryHref("https://evil.example/stories/ana/1/", current), null);
+  assert.equal(logic.safeStoryHref("https://www.instagram.com/accounts/login/", current), null);
+  assert.equal(logic.safeStoryHref("javascript:alert(1)", current), null);
+  assert.equal(
+    logic.safeLockedStory(
+      { username: "ana", href: "https://www.instagram.com/stories/bia/1/" },
+      current
+    ),
+    null
+  );
+  assert.deepEqual(
+    logic.safeLockedStory(
+      { username: "ana", href: "https://www.instagram.com/stories/ana/1/" },
+      current
+    ),
+    { username: "ana", href: "https://www.instagram.com/stories/ana/1/" }
+  );
+});
+
 test("segura a sequência na pessoa atual", () => {
   assert.equal(
     logic.shouldHoldCurrentPerson({
