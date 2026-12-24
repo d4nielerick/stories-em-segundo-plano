@@ -322,21 +322,26 @@
 
   function readLock() {
     try {
-      const lock = JSON.parse(sessionStorage.getItem(LOCK_KEY) || "null");
-      if (!lock || typeof lock.username !== "string" || typeof lock.href !== "string") {
-        return null;
-      }
+      const raw = sessionStorage.getItem(LOCK_KEY);
+      if (!raw) return null;
+      const lock = logic.safeLockedStory(JSON.parse(raw), location.href);
+      if (!lock) sessionStorage.removeItem(LOCK_KEY);
       return lock;
     } catch {
+      sessionStorage.removeItem(LOCK_KEY);
       return null;
     }
   }
 
   function writeLock() {
     if (!lockedUsername || !lastStoryHref) return;
+    const href = logic.safeStoryHref(lastStoryHref, location.href);
+    if (!href || logic.storyUsername(new URL(href).pathname) !== lockedUsername) {
+      return;
+    }
     sessionStorage.setItem(
       LOCK_KEY,
-      JSON.stringify({ username: lockedUsername, href: lastStoryHref })
+      JSON.stringify({ username: lockedUsername, href })
     );
   }
 
@@ -344,8 +349,12 @@
     const username = currentUsername();
     if (!username) return;
     if (lastStoryHref) {
-      const previousPath = new URL(lastStoryHref).pathname;
-      if (previousPath !== location.pathname) userPaused = false;
+      try {
+        const previousPath = new URL(lastStoryHref).pathname;
+        if (previousPath !== location.pathname) userPaused = false;
+      } catch {
+        userPaused = false;
+      }
     }
     lockedUsername = username;
     lastStoryHref = location.href;
@@ -354,10 +363,10 @@
 
   function restoreLockedPerson() {
     if (restoring || !flagReady() || !enabled()) return false;
-    if (!backgrounded()) return false;
+    if (!backgrounded() || !onStoryPage()) return false;
     const lock = readLock();
     if (!lock) return false;
-    if (onStoryPage() && currentUsername() === lock.username) {
+    if (currentUsername() === lock.username) {
       lockedUsername = lock.username;
       lastStoryHref = location.href;
       writeLock();
@@ -384,10 +393,13 @@
       rememberStory();
       return;
     }
-    if (logic.shouldHoldCurrentPerson(state) && lastStoryHref) {
+    const safeHref = lastStoryHref
+      ? logic.safeStoryHref(lastStoryHref, location.href)
+      : null;
+    if (logic.shouldHoldCurrentPerson(state) && safeHref) {
       savePlayback();
       restoring = true;
-      location.replace(lastStoryHref);
+      location.replace(safeHref);
       queueMicrotask(() => {
         restoring = false;
       });
