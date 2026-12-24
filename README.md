@@ -1,6 +1,8 @@
 # Stories em segundo plano
 
-Extensão unpacked para Chrome e Dia. No visualizador de stories do Instagram, a sequência da pessoa atual continua quando você sai da aba ou da tela.
+Extensão para Chrome e Dia. No visualizador de stories do Instagram, a sequência da pessoa atual continua quando você sai da aba ou da tela.
+
+Não é um produto do Instagram nem da Meta.
 
 ## O que ela faz
 
@@ -12,27 +14,52 @@ Extensão unpacked para Chrome e Dia. No visualizador de stories do Instagram, a
 - Stories que avançarem contam como vistos
 - O popup liga e desliga o comportamento; o padrão é ligado
 
-## Carregar no Dia
+## O que ela não faz
 
-1. Abra `chrome://extensions` ou `dia://extensions` no Dia
-2. Ative o **Developer mode** (modo do desenvolvedor)
-3. Clique em **Load unpacked** (carregar sem compactação)
-4. Escolha a pasta deste projeto, a que contém `manifest.json`
-5. Abra um story em `instagram.com`, saia da aba e confira se o áudio continua
+- Não envia dados para servidor nenhum
+- Não lê senha, mensagens nem cookies de login
+- Não muda o volume
+- Não abre stories de outra conta quando a sequência atual acaba
 
-Para atualizar, volte na página de extensões e clique em recarregar na extensão.
+A preferência ligado/desligado fica só neste navegador. Detalhes em [PRIVACY.md](PRIVACY.md).
 
-## Carregar no Chrome
+## Testar sem a loja
 
-O mesmo fluxo vale no Chrome: `chrome://extensions`, modo do desenvolvedor, carregar sem compactação.
+1. Baixe ou clone este repositório
+2. Abra `chrome://extensions` ou `dia://extensions`
+3. Ative o **Developer mode**
+4. Clique em **Load unpacked**
+5. Escolha a pasta que contém `manifest.json`
+6. Abra um story em `instagram.com`, saia da aba e confira se o áudio continua
+
+Para atualizar, recarregue a extensão na página de extensões.
+
+Para desligar na hora, abra o popup e clique em **Ligado**. O Instagram volta a pausar ao sair da aba.
+
+## Permissões
+
+- `storage`: guarda só o interruptor do popup
+- acesso a `instagram.com`: o site abre stories sem recarregar a página, então o script precisa estar no domínio. O efeito em segundo plano só vale em `/stories/`
 
 ## Testes
 
 ```bash
+npm install
 npm test
-node test/behavior-check.mjs
-node test/browser-check.mjs
-node test/sequence-check.mjs
+npm run check
+npm run test:browser
 ```
 
-`sequence-check.mjs` confere se um story oculto avança para o próximo da mesma pessoa, se a foto também avança, se o último story para com o visualizador aberto e se esses stories ficam marcados como vistos.
+Os testes de navegador usam o Google Chrome em `/usr/bin/google-chrome`. `npm run test:extension` tenta carregar a extensão de verdade. Alguns Chromes ignoram `--load-extension`; nesse caso o teste avisa e o caminho certo continua sendo **Load unpacked**.
+
+## Pacote para a Chrome Web Store
+
+```bash
+npm run pack
+```
+
+O zip fica em `dist/stories-em-segundo-plano.zip`. O rascunho da ficha está em [STORE.md](STORE.md). O envio à loja ainda depende da conta de desenvolvedor.
+
+## Licença
+
+[MIT](LICENSE)
