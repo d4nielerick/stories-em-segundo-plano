@@ -40,13 +40,22 @@
   }
 
   function storyMedia() {
-    return document.querySelector("video, audio");
+    const items = [...document.querySelectorAll("video, audio")];
+    const visible = items.filter(
+      (media) => !media.hidden && media.getClientRects().length > 0
+    );
+    const pool = visible.length ? visible : items;
+    return (
+      pool.find((media) => !media.paused && !media.ended) ||
+      pool.find((media) => !media.ended) ||
+      pool[0] ||
+      null
+    );
   }
 
-  function noteManualPause(allowUnfocused) {
+  function noteManualPause(allowUnfocused, media = storyMedia()) {
     if (!enabled() || !onStoryPage()) return;
     if (!allowUnfocused && backgrounded()) return;
-    const media = storyMedia();
     if (!media || media.ended || !media.paused) return;
     if (!recentGesture() || !gestureWhilePlaying) return;
     if (!userPaused) pauseGeneration += 1;
@@ -242,19 +251,13 @@
       if (!media || !onStoryPage() || !enabled()) return;
 
       const hiddenNow = backgrounded();
-      if (!hiddenNow) noteManualPause(false);
-      if (userPaused) {
-        if (!media.paused && !media.ended) media.pause();
+      if (!hiddenNow) {
+        noteManualPause(false, media);
+        if (userPaused && !media.paused && !media.ended) media.pause();
         return;
       }
-      if (!hiddenNow) {
-        if (!userPaused && !media.ended) {
-          const generation = pauseGeneration;
-          queueMicrotask(() => {
-            if (generation !== pauseGeneration || userPaused || media.ended) return;
-            media.play().catch(() => {});
-          });
-        }
+      if (userPaused) {
+        if (!media.paused && !media.ended) media.pause();
         return;
       }
 

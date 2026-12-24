@@ -49,6 +49,9 @@ try {
     await document.getElementById("story").play();
   });
   await story.click("#pause");
+  await new Promise((r) => setTimeout(r, 400));
+  const pausedOnScreen = await story.evaluate(() => document.getElementById("story").paused);
+  results.push(["pause button keeps the story paused while the tab is visible", pausedOnScreen === true]);
   await hide(story);
   const manual = await story.evaluate(() => document.getElementById("story").paused);
   results.push(["manual pause stays paused in background", manual === true]);
