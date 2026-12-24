@@ -15,6 +15,7 @@
   let windowBlurred = false;
   let restoring = false;
   let syncing = false;
+  let wasSpoofing = false;
   let lastUserGesture = 0;
   let gestureWhilePlaying = false;
   let pauseGeneration = 0;
@@ -429,10 +430,12 @@
         if (!enabled() && onStoryPage()) pauseIfBackground();
         userPaused = false;
         if (!reallyHidden()) windowBlurred = false;
-        if (reallyHidden()) {
+        // Instagram only missed the real hidden event while spoofing was on.
+        if (wasSpoofing && reallyHidden()) {
           document.dispatchEvent(new Event("visibilitychange"));
         }
       }
+      wasSpoofing = active;
       if (!keepAlive()) {
         rememberStory();
       }

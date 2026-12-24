@@ -15,6 +15,15 @@ Ela roda só em `instagram.com` e `www.instagram.com`, porque o Instagram é uma
 
 A extensão não lê senha, mensagens, cookies de login nem o feed para enviar a terceiros.
 
+## O que o Instagram consegue ver
+
+A extensão deixa marcas na própria página do Instagram, no seu navegador:
+
+- o atributo `data-stories-bg` no elemento principal da página, com o valor ligado ou desligado
+- alterações em `document.hidden`, `document.visibilityState` e `document.hasFocus` enquanto o visualizador de stories está aberto e o interruptor está ligado
+
+O Instagram pode detectar essas marcas e saber que a extensão está instalada. Isso acontece na página, no seu navegador. A extensão não envia essa informação para outro lugar.
+
 ## Chrome Web Store
 
 O uso das informações recebidas pelas APIs do Chrome segue a Chrome Web Store User Data Policy, incluindo os requisitos de Limited Use.

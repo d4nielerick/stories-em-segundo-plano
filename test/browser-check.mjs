@@ -73,6 +73,10 @@ try {
   await feed.addScriptTag({ path: path.join(root, "page.js") });
   await feed.evaluate(async () => {
     document.documentElement.dataset.storiesBg = "on";
+    window.hiddenNotices = 0;
+    document.addEventListener("visibilitychange", () => {
+      window.hiddenNotices += 1;
+    });
     const video = document.getElementById("story");
     await video.play();
   });
@@ -80,8 +84,38 @@ try {
   await feedOther.goto("about:blank");
   await feedOther.bringToFront();
   await new Promise((r) => setTimeout(r, 800));
-  const feedPaused = await feed.evaluate(() => document.getElementById("story").paused);
-  results.push(["feed page still pauses", feedPaused === true]);
+  const feedState = await feed.evaluate(() => ({
+    paused: document.getElementById("story").paused,
+    hiddenNotices: window.hiddenNotices,
+  }));
+  results.push(["feed page still pauses", feedState.paused === true]);
+  results.push([
+    "feed page does not get an extra hidden notice",
+    feedState.hiddenNotices === 1,
+  ]);
+
+  const idleStory = await browser.newPage();
+  await idleStory.goto(`http://127.0.0.1:${port}/stories/ana/1`, {
+    waitUntil: "domcontentloaded",
+  });
+  await idleStory.addScriptTag({ path: path.join(root, "logic.js") });
+  await idleStory.addScriptTag({ path: path.join(root, "page.js") });
+  await idleStory.evaluate(() => {
+    document.documentElement.dataset.storiesBg = "off";
+    window.hiddenNotices = 0;
+    document.addEventListener("visibilitychange", () => {
+      window.hiddenNotices += 1;
+    });
+  });
+  const idleOther = await browser.newPage();
+  await idleOther.goto("about:blank");
+  await idleOther.bringToFront();
+  await new Promise((r) => setTimeout(r, 800));
+  const idleNotices = await idleStory.evaluate(() => window.hiddenNotices);
+  results.push([
+    "a story page with the extension off does not get an extra hidden notice",
+    idleNotices === 1,
+  ]);
 
   const extensionPage = await browser.newPage();
   await extensionPage.goto("chrome://extensions");
