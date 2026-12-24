@@ -167,6 +167,41 @@ try {
       reloaded.time >= beforeReload - 0.15,
   ]);
 
+  const poisoned = await openStory(`http://127.0.0.1:${port}/stories/ana/1`);
+  await hide(poisoned);
+  await poisoned.evaluate(() => {
+    sessionStorage.setItem(
+      "storiesBgCurrentPerson",
+      JSON.stringify({
+        username: "ana",
+        href: "https://evil.example/phish",
+      })
+    );
+    history.pushState({}, "", "/stories/bia/9");
+  });
+  await new Promise((r) => setTimeout(r, 600));
+  const poisonedState = await poisoned.evaluate(() => ({
+    path: location.pathname,
+    host: location.host,
+  }));
+  results.push([
+    "a poisoned story lock does not leave the current site",
+    poisonedState.host.startsWith("127.0.0.1") &&
+      poisonedState.path.startsWith("/stories/"),
+  ]);
+
+  const leftStories = await openStory(`http://127.0.0.1:${port}/stories/ana/1`);
+  await hide(leftStories);
+  await leftStories.evaluate(() => {
+    history.pushState({}, "", "/");
+  });
+  await new Promise((r) => setTimeout(r, 600));
+  const leftPath = await leftStories.evaluate(() => location.pathname);
+  results.push([
+    "leaving stories in the background does not reopen the viewer",
+    leftPath === "/",
+  ]);
+
   const photo = await openStory(`http://127.0.0.1:${port}/stories/ana/2?kind=photo`);
   const photoBefore = await photo.evaluate(() => Number(document.getElementById("timer").textContent));
   await hide(photo);
