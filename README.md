@@ -23,6 +23,14 @@ Não é um produto do Instagram nem da Meta.
 
 A preferência ligado/desligado fica só neste navegador. Detalhes em [PRIVACY.md](PRIVACY.md).
 
+## Antes de usar
+
+A extensão faz a aba de stories parecer visível quando você sai dela. O Instagram pode detectar isso, e as regras do site podem não permitir esse tipo de alteração. O uso é por sua conta.
+
+Stories que avançarem em segundo plano contam como vistos. A pessoa dona do story pode ver seu nome na lista de quem viu.
+
+O Instagram também consegue ver que a extensão está na página. A política de privacidade explica essas marcas.
+
 ## Testar sem a loja
 
 1. Baixe ou clone este repositório
@@ -59,6 +67,10 @@ npm run pack
 ```
 
 O zip fica em `dist/stories-em-segundo-plano.zip`. O rascunho da ficha está em [STORE.md](STORE.md). O envio à loja ainda depende da conta de desenvolvedor.
+
+## Segurança
+
+Para relatar uma falha em privado, veja [SECURITY.md](SECURITY.md).
 
 ## Licença
 

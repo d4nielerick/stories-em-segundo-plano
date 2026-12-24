@@ -27,6 +27,9 @@ Stories em segundo plano deixa a sequência da pessoa atual continuar no Instagr
 - Respeita a pausa manual
 - Para no último story da pessoa atual e não abre outra conta
 - O popup liga e desliga o comportamento; o padrão é ligado
+- Stories que avançarem em segundo plano contam como vistos, e a pessoa dona do story pode ver seu nome na lista
+
+A extensão faz a aba de stories parecer visível quando você sai dela. O Instagram pode detectar isso, e as regras do site podem não permitir esse tipo de alteração.
 
 A extensão não é feita, patrocinada nem autorizada pelo Instagram ou pela Meta.
 
@@ -41,16 +44,18 @@ Manter os stories da pessoa atual tocando em segundo plano no Instagram.
 
 ## Privacidade
 
-A extensão não coleta dados do usuário. A política está em `PRIVACY.md`. A Chrome Web Store pede uma URL pública dessa política; ela só existe depois que o repositório ficar público ou a política for hospedada em outro endereço.
+A extensão não coleta dados do usuário. A política está em `PRIVACY.md`, e a URL pública é:
 
-Na aba de privacidade, declare que a extensão não coleta dados. A preferência local não é enviada para fora do navegador.
+https://github.com/d4nielerick/stories-em-segundo-plano/blob/main/PRIVACY.md
+
+Na aba de privacidade, declare que a extensão não coleta dados. A preferência local não é enviada para fora do navegador. A política também diz que o Instagram consegue ver as marcas que a extensão deixa na página.
 
 ## Ainda falta para o envio
 
 - Conta de desenvolvedor da Chrome Web Store
 - Capturas de tela 1280x800 ou 640x400
 - Ícone 128x128, já incluso
-- URL pública da política de privacidade
+- Confirmar a URL pública da política de privacidade
 - Revisão: a loja pode recusar extensões que alteram o comportamento de outro site
 
 ## Risco de revisão
